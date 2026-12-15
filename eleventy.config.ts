@@ -118,6 +118,8 @@ export default async function (eleventyConfig: any) {
   // See https://www.11ty.dev/docs/dates/#setting-a-content-date-in-front-matter
   eleventyConfig.addGlobalData("date", `${process.env.WCAG_MODE ? "git " : ""}Last Modified`);
 
+  if (process.env.WCAG_MODE) eleventyConfig.addGlobalData("mode", process.env.WCAG_MODE);
+
   const isNetlifyPreview = !!process.env.COMMIT_REF && !process.env.WCAG_MODE;
   eleventyConfig.addGlobalData("isNetlifyPreview", isNetlifyPreview);
 

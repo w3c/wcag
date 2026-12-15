@@ -202,6 +202,8 @@ export class CustomLiquid extends Liquid {
         prependedIncludes.push(
           isIndex ? "understanding/navigation-index" : "understanding/navigation"
         );
+      else if (isTechniques)
+        prependedIncludes.push("techniques/navigation-empty");
 
       if (isIndex) {
         if (isTechniques) $("section#changelog li a").each((_, el) => expandTechniqueLink($(el)));

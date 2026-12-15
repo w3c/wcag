@@ -1,0 +1,18 @@
+{%- if mode == "publication" -%}
+  {%- if isUnderstanding -%}
+    {%- assign capitalizedUrl = page.url | replace_first: "understanding", "Understanding" -%}
+  {%- elsif isTechniques -%}
+    {%- assign capitalizedUrl = page.url | replace_first: "techniques", "Techniques" -%}
+  {%- endif -%}
+  <p id="docs-version">
+    WCAG Version:
+    {% if version == "21" %}<b>2.1</b>{% else %}<a href="/WAI/WCAG21{{ capitalizedUrl }}">2.1</a>{% endif %}
+    |
+    {% if version == "22" %}<b>2.2</b>{% else %}<a href="/WAI/WCAG22{{ capitalizedUrl }}">2.2</a>{% endif %}
+  </p>
+  <script>
+    document.querySelectorAll("docs-version a").forEach(el => {
+      el.href += location.href.replace(/^.*\bWCAG\d\d\//, "");
+    });
+  </script>
+{%- endif -%}
