@@ -118,7 +118,7 @@ export default function (data) {
             usingQuantity: "any",
           },
         ],
-        failure: ["F8", "F75", "F74"],
+        failure: ["F8", "F75"],
       },
 
       "audio-description-or-media-alternative-prerecorded": {
@@ -222,7 +222,6 @@ export default function (data) {
             techniques: ["G159"],
           },
         ],
-        failure: ["F74"],
       },
 
       "audio-only-live": {
