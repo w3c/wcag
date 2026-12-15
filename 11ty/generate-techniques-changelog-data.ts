@@ -1,6 +1,6 @@
 import { exec } from "child_process";
 import { access, readFile, writeFile } from "fs/promises";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import { basename, join } from "path";
 import { promisify } from "util";
 
