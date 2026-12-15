@@ -1,8 +1,22 @@
-<aside class="box nav-hack sidebar standalone-resource__sidebar">
+<aside class="nav-hack sidebar standalone-resource__sidebar">
+  <label for="docs-version">WCAG Version:&nbsp;</label>
+  <select id="docs-version">
+    <option value="22"{% if version == 22 %} selected{% endif %}>2.2</option>
+    <option value="21"{% if version == 21 %} selected{% endif %}>2.1</option>
+  </select>
+  <div class="box">
     <header class="box-h">Page Contents</header>
     <div class="box-i">
       <nav aria-label="page contents" class="navtoc">
         <ul>{% # Table of Contents is added after Liquid render, in CustomLiquid.ts %}</ul>
       </nav>
     </div>
+  </div>
 </aside>
+
+<script>
+  document.getElementById("docs-version").addEventListener("change", (event) => {
+    const newHref = location.href.replace(/\bWCAG\d\d\b/, `WCAG${event.target.value}`);
+    if (newHref !== location.href) location.href = newHref;
+  });
+</script>
