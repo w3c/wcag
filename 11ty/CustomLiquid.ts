@@ -10,7 +10,7 @@ import { basename } from "path";
 import type { GlobalData } from "eleventy.config";
 
 import { biblioPattern, getBiblio, getWcag20Biblio } from "./biblio";
-import { flattenDom, load, type CheerioAnyNode } from "./cheerio";
+import { flattenDom, load, type CheerioAnyNode, type Element } from "./cheerio";
 import { getAcknowledgementsForVersion, type TermsMap } from "./guidelines";
 import { resolveTechniqueIdFromHref, understandingToTechniqueLinkSelector } from "./techniques";
 import { techniqueToUnderstandingLinkSelector } from "./understanding";
@@ -82,6 +82,17 @@ function expandTechniqueLink($el: CheerioAnyNode) {
 
 const stripHtmlComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "");
 
+const wcagClassSelector = "[class^='wcag']";
+/** Resolves the numeric version represented by a wcagXY class on a single element. */
+function resolveWcagClassVersion(el: Element) {
+  // Just like the XSLT process, this naively assumes that version numbers are the same length
+  const classMatch = el.attribs.class.match(/\bwcag(\d\d)\b/);
+  if (!classMatch) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+  const classVersion = +classMatch[1];
+  if (isNaN(classVersion)) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+  return classVersion;
+}
+
 interface CustomLiquidOptions extends LiquidOptions {
   termsMap: TermsMap;
 }
@@ -135,6 +146,7 @@ export class CustomLiquid extends Liquid {
       if (!isTechniques && !isUnderstanding) return super.parse(html);
 
       const $ = flattenDom(html, filepath);
+      const $body = $("body");
 
       // Clean out elements to be removed
       // (e.g. editors.css & sources.css, and leftover template paragraphs)
@@ -223,7 +235,7 @@ export class CustomLiquid extends Liquid {
             .each((_, el) => expandTechniqueLink($(el)));
 
           // XSLT orders related and tests last, but they are not last in source files
-          $("body")
+          $body
             .append("\n", $(`body > section#related`))
             .append("\n", $(`body > section#tests`));
 
@@ -302,7 +314,7 @@ export class CustomLiquid extends Liquid {
             throw new Error("Please remove success-criteria section from guideline pages.");
           }
           // success-criteria template only renders content for guideline (not SC) pages
-          $("body").append(generateIncludes("understanding/success-criteria"));
+          $body.append(generateIncludes("understanding/success-criteria"));
 
           // Add intro prose to populated sections
           $("section#resources h2").after(generateIncludes("understanding/intro/resources"));
@@ -310,15 +322,15 @@ export class CustomLiquid extends Liquid {
           // Expand techniques links to always include title
           $(understandingToTechniqueLinkSelector).each((_, el) => expandTechniqueLink($(el)));
 
-          // Add key terms and references by default, to be removed in #parse if not needed
-          $("body").append(generateIncludeWithParams("dl-section", { title: "Key Terms" }));
-          $("body").append(generateIncludeWithParams("dl-section", { title: "References" }));
+          // Add glossary and references by default, to be removed in #parse if not needed
+          $body.append(generateIncludeWithParams("dl-section", { title: "Glossary", intro: "<p>This page references the following definitions from the specification:</p>" }));
+          $body.append(generateIncludeWithParams("dl-section", { title: "References" }));
         }
 
         // Remove h2-level sections with no content other than heading
         $("body > section:not(:has(:not(h2)))").remove();
 
-        $("body")
+        $body
           .attr("dir", "ltr") // Already included in index/about pages
           .append(generateIncludes("test-rules", "back-to-top"))
           .wrapInner(`<main id="main" class="standalone-resource__main"></main>`)
@@ -329,7 +341,7 @@ export class CustomLiquid extends Liquid {
           .wrapInner(`<div class="default-grid with-gap leftcol"></div>`);
       }
 
-      $("body")
+      $body
         .prepend(generateIncludes(...prependedIncludes))
         .append(generateIncludes(...appendedIncludes));
 
@@ -373,12 +385,13 @@ export class CustomLiquid extends Liquid {
             `${scope.technique.id}: ${scope.technique.title}${titleSuffix}`
         );
 
-        const aboutBoxSelector = "section#technique .box-i";
+        const $about = $("section#technique .box-i");
+        const $applicability = $("section#applicability");
 
         // Strip applicability paragraphs with metadata IDs (e.g. H99)
-        $("section#applicability").find("p#id, p#technology, p#type").remove();
+        $applicability.find("p#id, p#technology, p#type").remove();
         // Check for custom applicability paragraph before removing the section
-        const customApplicability = $("section#applicability p")
+        const customApplicability = $applicability.find("p")
           .html()
           ?.trim()
           .replace(/^th(e|is) (technique|failure)s? (is )?/i, "")
@@ -391,14 +404,14 @@ export class CustomLiquid extends Liquid {
 
           // Failure pages have no default applicability paragraph, so append one first
           if (scope.technique.technology === "failures")
-            $("section#technique .box-i").append("<p></p>");
+            $about.append("<p></p>");
 
           const noun = scope.technique.technology === "failures" ? "failure" : "technique";
           const appliesMatch = appliesPattern.exec(customApplicability);
           const connector = /^not/.test(customApplicability)
             ? "is"
             : `applies ${appliesMatch?.[1] || "to"}`;
-          $("section#technique .box-i p:last-child").html(
+          $about.find("p:last-child").html(
             `This ${noun} ${connector} ` +
               // Uncapitalize original sentence, except for all-caps abbreviations or titles
               (/^[A-Z]{2,}/.test(rephrasedApplicability) ||
@@ -409,7 +422,7 @@ export class CustomLiquid extends Liquid {
           );
 
           // Append any relevant subsequent paragraphs or lists from applicability section
-          const $additionalApplicability = $("section#applicability").find(
+          const $additionalApplicability = $applicability.find(
             "p:not(:first-of-type), ul, ol"
           );
           const additionalApplicabilityText = $additionalApplicability.text();
@@ -418,9 +431,9 @@ export class CustomLiquid extends Liquid {
             "This technique relates to:", // Redundant of auto-generated content
           ];
           if (excludes.every((exclude) => !additionalApplicabilityText.includes(exclude)))
-            $additionalApplicability.appendTo(aboutBoxSelector);
+            $additionalApplicability.appendTo($about);
         }
-        $("section#applicability").remove();
+        $applicability.remove();
 
         // Remove any effectively-empty techniques/resources sections,
         // due to template boilerplate or obsolete technique removal
@@ -459,10 +472,12 @@ export class CustomLiquid extends Liquid {
           .replace(/\s*\n+\s*/, " ");
         const term = this.termsMap[name];
         if (!term) {
-          console.warn(`${inputPath}: Term not found: ${name}`);
+          const $closest = $el.closest(wcagClassSelector);
+          if (!$closest.length || resolveWcagClassVersion($closest[0] as Element) <= +scope.version)
+            console.warn(`${inputPath}: Term not found: ${name}`);
           return;
         }
-        // Return standardized name for Key Terms definition lists
+        // Return standardized name for Glossary definition lists
         return term.name;
       };
 
@@ -475,7 +490,7 @@ export class CustomLiquid extends Liquid {
             .attr("target", "terms");
         });
       } else if (scope.isUnderstanding) {
-        const $termsList = $("section#key-terms dl");
+        const $glossaryList = $("section#glossary dl");
         const extractTermNames = ($links: CheerioAnyNode) =>
           compact(uniq($links.toArray().map((el) => extractTermName($(el)))));
 
@@ -495,7 +510,7 @@ export class CustomLiquid extends Liquid {
             }
           }
 
-          // Iterate over sorted names to populate alphabetized Key Terms definition list
+          // Iterate over sorted names to populate alphabetized Glossary definition list
           termNames.sort((a, b) => {
             if (a.toLowerCase() < b.toLowerCase()) return -1;
             if (a.toLowerCase() > b.toLowerCase()) return 1;
@@ -511,7 +526,7 @@ export class CustomLiquid extends Liquid {
                 <p><a href="https://www.w3.org/WAI/WCAG${scope.version}/errata/">View all errata</a></p>
               `;
             }
-            $termsList.append(`\n      <dt id="${term.id}">${term.name}</dt><dd>${termBody}</dd>`);
+            $glossaryList.append(`\n      <dt id="${term.id}">${term.name}</dt><dd>${termBody}</dd>`);
           }
 
           // Iterate over non-href links once more in now-expanded document to add hrefs
@@ -521,7 +536,7 @@ export class CustomLiquid extends Liquid {
           });
         } else {
           // No terms: remove skeleton that was placed in #parse
-          $("section#key-terms").remove();
+          $("section#glossary").remove();
         }
       }
 
@@ -537,8 +552,8 @@ export class CustomLiquid extends Liquid {
           .remove();
 
         // Prepend guidelines base URL to non-dfn anchor links in guidelines-derived content
-        // (including both the guideline/SC box at the top and Key Terms at the bottom)
-        $("#guideline, #success-criterion, #key-terms")
+        // (including both the guideline/SC box at the top and Glossary at the bottom)
+        $("#guideline, #success-criterion, #glossary")
           .find("a[href^='#']:not([href^='#dfn-'])")
           .each((_, el) => {
             el.attribs.href = scope.guidelinesUrl + el.attribs.href;
@@ -567,14 +582,14 @@ export class CustomLiquid extends Liquid {
 			</div>`);
     });
 
-    // Add header to example sections in Key Terms (aside) and Conformance (div)
+    // Add header to example sections in Glossary (aside) and Conformance (div)
     $("aside.example, div.example").each((_, el) => {
       const $el = $(el);
       $el.prepend(`<p class="example-title marker">Example</p>`);
     });
 
     // Perform second pass over notes/examples, to number when there are multiple in one section or dd
-    $("#key-terms dd, #success-criterion").each((_, containerEl) => {
+    $("#glossary dd, #success-criterion").each((_, containerEl) => {
       for (const selector of [".example-title", ".note-title"]) {
         const $titles = $(containerEl).find(selector);
         if ($titles.length > 1) {
@@ -589,12 +604,8 @@ export class CustomLiquid extends Liquid {
     if (indexPattern.test(inputPath)) return stripHtmlComments($.html());
 
     // Handle new-in-version content
-    $("[class^='wcag']").each((_, el) => {
-      // Just like the XSLT process, this naively assumes that version numbers are the same length
-      const classMatch = el.attribs.class.match(/\bwcag(\d\d)\b/);
-      if (!classMatch) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
-      const classVersion = +classMatch[1];
-      if (isNaN(classVersion)) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+    $(wcagClassSelector).each((_, el) => {
+      const classVersion = resolveWcagClassVersion(el);
       const buildVersion = +scope.version;
 
       if (classVersion > buildVersion) {
@@ -651,7 +662,7 @@ export class CustomLiquid extends Liquid {
     }
 
     const slugify = slugifyWithCounter();
-    const slugifyOptions: SlugifyOptions = { decamelize: false };
+    const slugifyOptions: SlugifyOptions = { decamelize: false, transliterate: false };
 
     // Allow autogenerating missing top-level section IDs in understanding docs,
     // but don't pick up incorrectly-nested sections in some techniques pages (e.g. H91)
