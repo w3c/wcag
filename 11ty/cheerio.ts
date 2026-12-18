@@ -9,6 +9,8 @@ export { load } from "cheerio";
 export type CheerioAnyNode = ReturnType<CheerioAPI>;
 /** Type returned by e.g. $(...).find() */
 export type CheerioElement = ReturnType<CheerioAnyNode["find"]>;
+/** Individual element within a Cheerio<Element> value */
+export type Element = CheerioElement[number];
 
 /** Convenience function that combines readFile and load. */
 export const loadFromFile = async (
