@@ -1,4 +1,4 @@
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import matter from "gray-matter";
 import capitalize from "lodash-es/capitalize";
 import lowerFirst from "lodash-es/lowerFirst";
