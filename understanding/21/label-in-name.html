@@ -41,43 +41,69 @@
 				<h4>Placeholder text as a label</h4>
 				<p>Placeholder text is not regarded as the most appropriate means of providing a label. The <a href="https://html.spec.whatwg.org/multipage/input.html#the-placeholder-attribute">HTML Standard</a> states: <q>The <code>placeholder</code> attribute should not be used as an alternative to a <code>label</code>.</q> An input whose only visible label is placeholder text (and whose purpose cannot be otherwise inferred by its surrounding context) does not meet <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>, since the placeholder text is no longer displayed once the user enters a value.</p>
 				<p>However, "label" in the HTML Standard's statement is in code brackets and links to the <code>label</code> element. For the purposes of this success criterion, "label" is not used in that programmatic sense. As the definition of <a>label</a> states, <q>a label is presented to all users whereas the name may be hidden and only exposed by assistive technology</q>. Placeholder text displayed in an empty input is presented to all users. Where there is no other nearby text string (as described in the preceding list), the placeholder text is the visible label of the input for the purposes of this success criterion.</p>
-				<p>This is consistent with the <a href="https://www.w3.org/TR/html-aam-1.0/#input-type-text-input-type-password-input-type-number-input-type-search-input-type-tel-input-type-email-input-type-url-and-textarea-element-accessible-name-computation">HTML Accessibility API Mappings</a>. For text inputs and <code>textarea</code> elements, the <code>placeholder</code> attribute is the last fallback for the accessible name computation, used only when no <code>aria-labelledby</code>, <code>aria-label</code>, associated <code>label</code> element, or <code>title</code> attribute provides one. It also reflects the practical sense that, where no other visible label is provided, a speech-input user is likely to use the placeholder text to interact with the input.</p>
+				<p>This is consistent with the <a href="https://www.w3.org/TR/html-aam-1.0/#input-type-text-input-type-password-input-type-number-input-type-search-input-type-tel-input-type-email-input-type-url-and-textarea-element-accessible-name-computation">HTML Accessibility API Mappings</a>. For text inputs and <code>textarea</code> elements, the <code>placeholder</code> attribute is the last fallback for the accessible name computation, used only when no <code>aria-labelledby</code>, <code>aria-label</code>, associated <code>label</code> element, or <code>title</code> attribute provides one. In practice, where no other visible label is provided, a speech-input user is likely to use the placeholder text to interact with the input.</p>
 				<p>Because placeholder text is no longer displayed once a value is entered, evaluate an input that displays placeholder text both before and after a value is entered. If the accessible name does not contain the visible label text in either state, the input fails this success criterion.</p>
 
 				<p>The following scenarios show how this applies.</p>
 
 				<section>
-					<h5>Placeholder text only, with no other source of accessible name</h5>
-					<p>Before a value is entered, the accessible name is computed from the placeholder text, so the name matches the visible label. Once the user enters a value, the placeholder text is replaced by the user-entered text, but the accessible name is still "Search". The user-entered text will not match the placeholder text, so the input <strong>fails</strong> this success criterion. It also fails <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
-					<pre><code class="language-html">&lt;input type="search" placeholder="Search"&gt;</code></pre>
-				</section>
-
-				<section>
-					<h5>Placeholder text, with an accessible name that does not contain the placeholder text</h5>
-					<p>The <code>aria-label</code> takes precedence over the placeholder text, so the accessible name is "Lookup items". This does not contain the visible label "Search products", either when the page loads or after the user has entered a value, so the input <strong>fails</strong> this success criterion. It also fails <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
-					<pre><code class="language-html">&lt;input aria-label="Lookup items" placeholder="Search products"&gt;</code></pre>
+					<h5>Placeholder text plus a programmatically associated persistent visible label</h5>
+					<p>The associated <code>label</code> element is clearly the visible label of the input field, so the placeholder text acts only as a hint in this context. The programmatic <code>for</code> association between the <code>label</code> and the input takes precedence over the <code>placeholder</code> attribute in the accessible name computation. In both examples the input meets <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
+					<figure id="figure-placeholder-associated-label-pass">
+						<pre><code class="language-html">&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" placeholder="e.g. name@example.com"&gt;</code></pre>
+						<figcaption>
+							<strong>Pass:</strong> The accessible name is "Email", which matches the visible label.
+						</figcaption>
+					</figure>
+					<figure id="figure-placeholder-associated-label-fail">
+						<pre><code class="language-html">&lt;label for="contact"&gt;Email&lt;/label&gt;
+&lt;input aria-label="Contact address" id="contact" placeholder="e.g. name@example.com"&gt;</code></pre>
+						<figcaption>
+							<strong>Fail:</strong> The <code>aria-label</code> replaces the associated label, and the accessible name "Contact address" does not contain the visible label "Email".
+						</figcaption>
+					</figure>
 				</section>
 
 				<section>
 					<h5>Placeholder text plus a persistent visible label that is not programmatically associated</h5>
 					<p>The persistent text is the visible label, and the placeholder text is not. With no <code>aria-labelledby</code>, <code>aria-label</code>, associated <code>label</code> element, or <code>title</code> attribute, the accessible name is computed from the placeholder text. Whether the input passes depends on whether that text contains the visible label. In both examples the input meets <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>, but the missing programmatic association may fail <a href="info-and-relationships">1.3.1 Info and Relationships</a>.</p>
-					<p>This example <strong>passes</strong>, because the accessible name "find a dog" matches the visible label "Find A Dog" (capitalization is not relevant; see <a href="#punctuation-and-capitalization">Punctuation and capitalization</a>):</p>
-					<pre><code class="language-html">&lt;p&gt;Find A Dog&lt;/p&gt;
-&lt;input placeholder="find a dog"&gt;</code></pre>
-					<p>This example <strong>fails</strong>, because the accessible name "your new feline friend" does not contain the visible label "Find A Cat":</p>
-					<pre><code class="language-html">&lt;p&gt;Find A Cat&lt;/p&gt;
-&lt;input placeholder="your new feline friend"&gt;</code></pre>
+					<figure id="figure-placeholder-unassociated-label-pass">
+						<pre><code class="language-html">&lt;p&gt;Job Title&lt;/p&gt;
+&lt;input placeholder="job title"&gt;</code></pre>
+						<figcaption>
+							<strong>Pass:</strong> The accessible name "job title" matches the visible label "Job Title" (capitalization is not relevant; see <a href="#punctuation-and-capitalization">Punctuation and capitalization</a>).
+						</figcaption>
+					</figure>
+					<figure id="figure-placeholder-unassociated-label-fail">
+						<pre><code class="language-html">&lt;p&gt;Company Name&lt;/p&gt;
+&lt;input placeholder="where you work"&gt;</code></pre>
+						<figcaption>
+							<strong>Fail:</strong> The accessible name "where you work" does not contain the visible label "Company Name".
+						</figcaption>
+					</figure>
 				</section>
 
 				<section>
-					<h5>Placeholder text plus a programmatically associated persistent visible label</h5>
-					<p>The associated <code>label</code> element is clearly the visible label of the input field, so the placeholder text acts only as a hint in this context. The programmatic <code>for</code> association between the <code>label</code> and the input takes precedence over the <code>placeholder</code> attribute in the accessible name computation. In both examples the input meets <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
-					<p>This example <strong>passes</strong>, because the accessible name is "Search":</p>
-					<pre><code class="language-html">&lt;label for="q"&gt;Search&lt;/label&gt;
-&lt;input id="q" placeholder="e.g. running shoes"&gt;</code></pre>
-					<p>This example <strong>fails</strong>, because the <code>aria-label</code> replaces the associated label, and the accessible name "Find Running Shoes" does not contain the visible label "Search":</p>
-					<pre><code class="language-html">&lt;label for="s"&gt;Search&lt;/label&gt;
-&lt;input aria-label="Find Running Shoes" id="s" placeholder="e.g. running shoes"&gt;</code></pre>
+					<h5>Placeholder text only, with no other source of accessible name</h5>
+					<p>Before a value is entered, the name matches the visible label as they are both the visible placeholder text. Once the user enters a value, the placeholder text is replaced by the user-entered text, but the accessible name is still "Phone number". The user-entered text will not match the placeholder text, so the input <strong>fails</strong> this success criterion. It also fails <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
+					<figure id="figure-placeholder-only">
+						<pre><code class="language-html">&lt;input type="tel" placeholder="Phone number"&gt;</code></pre>
+						<figcaption>
+							<strong>Fail:</strong> An input whose only visible label, and only source of accessible name, is the placeholder text "Phone number".
+						</figcaption>
+					</figure>
+				</section>
+
+				<section>
+					<h5>Placeholder text, with an accessible name that does not contain the placeholder text</h5>
+					<p>The <code>aria-label</code> takes precedence over the placeholder text, so the accessible name is "Voucher". This does not contain the visible label "Promo code", either when the page loads or after the user has entered a value, so the input <strong>fails</strong> this success criterion. It also fails <a href="labels-or-instructions">3.3.2 Labels or Instructions</a>.</p>
+					<figure id="figure-placeholder-aria-label">
+						<pre><code class="language-html">&lt;input aria-label="Voucher" placeholder="Promo code"&gt;</code></pre>
+						<figcaption>
+							<strong>Fail:</strong> An input with the placeholder text "Promo code" and an <code>aria-label</code> of "Voucher".
+						</figcaption>
+					</figure>
 				</section>
 
 				<p>A "floating" label, which is displayed inside the input and moves outside it when the input receives focus or a value is entered, remains visible throughout. It is treated as a persistent visible label, not as placeholder text.</p>
@@ -102,17 +128,17 @@
           <p>In the following example, while it is certainly not an error to include the colon and capitalization in the accessible name, a computed name of "first name" is considered equivalent to "First Name:" and passes the requirements of this criterion.<br>
           <figure id="figure-input-firstname">
 						<img alt="" src="img/2.5.3-punctuation-capitalisation-firstname.png">
-						<figcaption>A text input with a label of "First Name:" above it.</figcaption>
-					</figure>
 <pre><code class="language-html">&lt;p&gt;First Name:&lt;/p&gt;
 &lt;input type="text" … aria-label="first name"&gt;</code></pre>
+						<figcaption>A text input with a label of "First Name:" above it.</figcaption>
+					</figure>
 
           <p>Likewise, in the following example, while the visible label for the button is "Next…", having "Next" as the accessible name passes.</p>
 					<figure id="figure-button-next">
 						<img alt="" src="img/2.5.3-punctuation-capitalisation-next.png">
+<pre><code class="language-html">&lt;button … aria-label="Next"&gt;Next…&lt;/button&gt;</code></pre>
 						<figcaption>A large button labelled "Next…".</figcaption>
 					</figure>
-					<pre><code class="language-html">&lt;button … aria-label="Next"&gt;Next…&lt;/button&gt;</code></pre>
 
 					<p class="note">There are situations where capitalization can impact meaning – for instance, where the use of uppercase letters indicates an abbreviation. While in the context of speech recognition / voice control this won't matter, the difference may be relevant for screen reader users. While normatively this success criterion is "case-insensitive", it's still a good idea for authors to match the case/capitalization of the visible label and the accessible name in these cases.</p>
 				</section>
@@ -163,8 +189,8 @@
 			<ul>
 				<li><strong>Accessible name matches visible label:</strong> The accessible name and visible label of a control match.</li>
 				<li><strong>Accessible name starts with visible label:</strong> The accessible name "Search for a value" begins with the text of the visible label, "Search".</li>
-				<li><strong>Visible label not programmatically associated:</strong> A search field has the visible text "Find A Dog" next to it, and placeholder text "find a dog". The visible text is not programmatically associated, so the accessible name comes from the placeholder text, "find a dog", which matches the visible label.</li>
-				<li><strong>Persistent label with placeholder hint:</strong> A search field has an associated <code>label</code> element "Search" and placeholder text "e.g. running shoes". The accessible name is "Search", which matches the visible label. The placeholder text is a hint and is not evaluated as the label.</li>				
+				<li><strong>Visible label not programmatically associated:</strong> A text field has the visible text "Job Title" next to it, and placeholder text "job title". The visible text is not programmatically associated, so the accessible name comes from the placeholder text, "job title", which matches the visible label.</li>
+				<li><strong>Persistent label with placeholder hint:</strong> A text field has an associated <code>label</code> element "Email" and placeholder text "e.g. name@example.com". The accessible name is "Email", which matches the visible label. The placeholder text is a hint and is not evaluated as the label.</li>				
 			</ul>
 		</section>
 		<section id="resources">
