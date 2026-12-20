@@ -45,7 +45,7 @@ export async function getBiblio() {
   };
 }
 
-/** Refs originally found in wcag20/sources/guide-to-wcag2-src.xml */
+/** Refs originally found in wcag20/sources/guide-to-wcag2-src.xml, most of which lack URLs */
 const wcag20Refs = {
   "ANSI-HFES-100-1988":
     "ANSI/HFS 100-1988, American National Standard for Human Factors Engineering of Visual Display Terminal Workstations, Section 6, pp. 17-20.",
@@ -83,5 +83,16 @@ const wcag20Refs = {
     '"Web Content Accessibility Guidelines 2.0,"  B. Caldwell, M Cooper, L Guarino Reid, and G. Vanderheiden, eds., W3 Recommendation 12 December 2008, http://www.w3.org/TR/2008/REC-WCAG20-20081211. The latest version of WCAG 2.0 is available at http://www.w3.org/TR/WCAG20/.\n',
 };
 
-/** Returns mapping of references included in WCAG 2.0, which largely lack URLs */
-export const getWcag20Biblio = () => wcag20Refs;
+/** Additional references used in 2.1/2.2 informative docs */
+const informativeRefs = {
+  "BIRCH-2001": "Jennifer Birch. Diagnosis of Defective Color Vision. 2001.",
+  "ILHAN-2018":
+    "Cagri Ilhan, Mehmet Ali Sekeroglu, Sibel Doguizi, Pelin Yilmazbas. Contrast sensitivity of patients with congenital color vision deficiency. 2 March 2018, https://link.springer.com/article/10.1007/s10792-018-0881-7.",
+  "JANAKY-2013":
+    "Márta Janáky, Judit Borbély, György Benedek, Balázs Péter Kocsis, Gábor Braunitzer. Achromatic luminance contrast sensitivity in X-linked color-deficient observers: an addition to the debate. 8 October 2013, https://pubmed.ncbi.nlm.nih.gov/24103453/.",
+  "POKORNY-1979":
+    "J. Pokorny, V. Smith, G. Verriest. Congenital and Aquired Color Vision Defects. 1979.",
+};
+
+/** Returns mapping of references which can be used in informative pages */
+export const getInformativeBiblio = () => ({ ...wcag20Refs, ...informativeRefs });

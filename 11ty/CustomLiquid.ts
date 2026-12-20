@@ -9,7 +9,7 @@ import { basename } from "path";
 
 import type { GlobalData } from "eleventy.config";
 
-import { biblioPattern, getBiblio, getWcag20Biblio } from "./biblio";
+import { biblioPattern, getBiblio, getInformativeBiblio } from "./biblio";
 import { flattenDom, load, type CheerioAnyNode, type Element } from "./cheerio";
 import { getAcknowledgementsForVersion, type TermsMap } from "./guidelines";
 import { resolveTechniqueIdFromHref, understandingToTechniqueLinkSelector } from "./techniques";
@@ -23,7 +23,7 @@ const techniquesPattern = /\btechniques\//;
 const understandingPattern = /\bunderstanding\//;
 
 const biblio = await getBiblio();
-const wcag20Biblio = await getWcag20Biblio();
+const informativeBiblio = await getInformativeBiblio();
 const termLinkSelector = "a:not([href])";
 
 /** Generates {% include "foo.html" %} directives from 1 or more basenames */
@@ -638,7 +638,7 @@ export class CustomLiquid extends Liquid {
           $el.html(
             html.replace(biblioPattern, (substring, code) => {
               if (biblio[code]?.href) return `[<a href="${biblio[code].href}">${code}</a>]`;
-              if (code in wcag20Biblio) {
+              if (code in informativeBiblio) {
                 wcag20BiblioReferences.push(code);
                 return `[<a href="#${code}">${code}</a>]`;
               }
@@ -654,7 +654,7 @@ export class CustomLiquid extends Liquid {
         for (const ref of uniq(wcag20BiblioReferences).sort()) {
           $("section#references dl").append(
             `\n      <dt id="${ref}">${ref}</dt><dd>${
-              wcag20Biblio[ref as keyof typeof wcag20Biblio]
+              informativeBiblio[ref as keyof typeof informativeBiblio]
             }</dd>`
           );
         }
