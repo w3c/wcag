@@ -12,6 +12,7 @@ import type { GlobalData } from "eleventy.config";
 import { biblioPattern, getBiblio, getWcag20Biblio } from "./biblio";
 import { flattenDom, load, type CheerioAnyNode, type Element } from "./cheerio";
 import { getAcknowledgementsForVersion, type TermsMap } from "./guidelines";
+import { normalizeCodeElement } from "./normalize-whitespace";
 import { resolveTechniqueIdFromHref, understandingToTechniqueLinkSelector } from "./techniques";
 import { techniqueToUnderstandingLinkSelector } from "./understanding";
 
@@ -181,6 +182,9 @@ export class CustomLiquid extends Liquid {
           );
         }
       }
+
+      // Normalize whitespace in all code blocks before highlighting
+      $("pre > code").each((_, el) => normalizeCodeElement($(el)));
 
       $("pre code[class*='language-']").each((_, el) => {
         const $el = $(el);
