@@ -28,11 +28,13 @@
       <p class="note">When a <a>user interface component</a> lacks an <a href="https://www.w3.org/TR/accname/#dfn-accessible-name">accessible name</a> — a failure of <a href="name-role-value">4.1.2 Name, Role, Value</a> — and has a visible text label, then it also fails this success criterion.</p>
 
       <h3>Names that don't match, but contain, the label</h3>
-      <p>If the visible label text and the accessible name are different, then the visible label text must be included exactly as it is seen. The accessible name can include additional text before or after the visible text, but the latter must not be modified.</p>
+      <p>If the visible label text and the accessible name are different, then the visible label text must be included exactly as it is seen. The accessible name can include additional text before and/or after the visible text, but the latter must not be modified.</p>
       <p>For example, for a link with a visible "Read More" label, having an accessible name of "<em>Read more</em> about [subject]" is appropriate.</p>
       <pre><code class="language-html">&lt;a href="…" aria-label="Read more about [subject]"&gt;Read more&lt;/a&gt;</code></pre>
-      <p>However, "<em>Read <strong>some</strong> more</em> about [subject]" is not appropriate, as the word "some" is not included in the visible text.</p>
+      <p>However, "<em>Read <strong>some</strong> more</em> about [subject]" is not appropriate, as the word "some" is not included in the visible text, and it effectively "breaks up" the visible text in the accessible name. This case would fail the criterion.</p>
       <pre><code class="language-html">&lt;a href="…" aria-label="Read some more about [subject]"&gt;Read more&lt;/a&gt;</code></pre>
+      <p>While it's generally a good idea to have the visible label at the <em>start</em> of the accessible name, having additional text before the visible label, or even before <em>and</em> after the visible label text, also passes the criterion.</p>
+      <pre><code class="language-html">&lt;a href="…" aria-label="Category listing - Read more about [subject]"&gt;Read more&lt;/a&gt;</code></pre>
 
 			<h3>Identifying label text for components</h3>
 			<p>In order for the label text to match, or be contained in, the accessible name, it is first necessary to determine which text on the screen should be considered a label for any given control. There are often multiple text strings in a user interface that may be relevant to a control. However, there are reasons why it is best to conservatively interpret the label as being only the text in close proximity.</p>
