@@ -22,21 +22,27 @@
       <p>The 10 degree of visual field represents the central area of vision in the eye. This area is highly packed with visual sensors. Flashes in this area are transmitted to the visual cortex. For those with photosensitivity, this flashing of activity on the visual cortex can cause seizures. Flashing on other areas of the eye (which have far fewer sensors) has much less effect on the cortex. Hence, the focus on just the 10 degrees of central vision.</p>
       <ul>
         <li>If the content is for general web use, you can use <a href="#smallsafe1">Formula 1: Small Safe Area for Web Content</a>.</li>
-        <li>If the content is for a known display (e.g., in a company foyer) then <a href="#smallsafe2">Formula 2: Small Safe Area for Known Displays</a> should be used.</li>
+        <li>If the content is for a known display (for example, in a company foyer) then <a href="#smallsafe2">Formula 2: Small Safe Area for Known Displays</a> should be used.</li>
       </ul>
-      <p id="smallsafe1"><strong>Formula 1: Small Safe Area for Web Content</strong></p>
-      <p>Most web authors do not know how to translate visual field to pixels, which is what they generally can deal with. This technique provides that translation.</p>
-      <p>At this point in time, the most prevalent display is 1024 x 768 and about 15-17 inches diagonally. When viewed at a typical viewing distance (22-26 inches) a 10 degree visual field will capture an area approximately 341 x 256 pixels. This is not circular, but neither is the central vision of most users, and the difference is so small (and at the edge of the central vision where sensors are fewer) that it is not important.</p>
-      <p>Since the criterion is 25% of any 10 degree visual field, <strong>any single flashing event on a screen (there is no other flashing on screen) that is smaller than a contiguous area of 21,824 sq pixels (any shape), would pass the General and Red Flash Thresholds</strong>.</p>
-      <p>1024 x 768 was chosen because it represents the most common screen size. It also works with higher resolution screens since the tighter pixel density would result in a smaller and safer image size.</p>
-      <p>Users with lower resolution displays or that enlarge or view their screens closely would have a higher risk depending on the viewing distance. To address the needs of this group, <a href="../general/G19">G19</a> should be used since it is independent of screen resolution or viewing distance.</p>
-      <p id="smallsafe2"><strong>Formula 2: Small Safe Area for Known Displays</strong></p>
+      <h3 id="smallsafe1">Formula 1: Small Safe Area for Web Content</h3>
+      <p>For general web use, where the actual physical screen size, resolution, and viewing distance is not known, authors can translate the visual field requirements to CSS pixels as a generic measure.</p>
+      <p>Converting ".006 steradians/25% within any 10 degree visual field" to a CSS pixel measure:</p>
+      <ul>
+        <li>1 <a>CSS pixel</a> has a visual angle of 0.0213 degrees</li>
+        <li>a 10 degree visual field is a circle with a diameter of approximately 470 CSS px (10 degrees / 0.0213 degrees/CSS px).
+        <li>this circle has an area of approximately 173,406 CSS px squared</li>
+        <li>25% of this area is 43,352 CSS px squared</li>
+        <li>this is approximately the area of a circle with diameter 235 CSS px</li>
+      </ul>
+      <p>Note that the area is cumulative – it does not need to be a single continuous shape. Add up the area of all flashing pixels within a 10 degree visual field to verify if the total is below the threshold. Any single flashing event on a screen (there is no other flashing on screen) that is smaller than this area will pass the General and Red Flash Thresholds</p>
+      <p>Devices with screens that diverge notably from the ideal conditions assumed by the reference CSS pixel (for instance, screens that are very small, and that are assumed to be held at a much smaller viewing distance and thus take up a much larger part of the user's visual field) present users with a higher risk. To address the needs of users in this group, <a href="../general/G19">G19</a> should be used since it is independent of screen size, resolution, or viewing distance.</p>
+      <h3 id="smallsafe2">Formula 2: Small Safe Area for Known Displays</h3>
       <p>To calculate the <em>small safe area</em> (in pixels) on the screen when the screen size, resolution, and viewing distance is known, use the following procedure.</p>
       <div class="note">
         <p>For a number of reasons (distribution of central vision sensors often non-circular, simplicity, computational convenience, historical), a 4:3 rectangular approximation of the central 10 degree of visual field is used that is 10 degrees wide and 7.5 degrees high. This has an area of 75 square degrees, vs the 78.5 square degree area of a true circle of 10 degrees.</p>
       </div>
       <ol>
-        <li>To convert viewing distance to rectangle size, multiply the viewing distance by 0.1745 (10 * Pi / 180) to get the width of the rectangle, and multiply the viewing distance by 0.1309 (7.5 * Pi / 180) to get the height of the rectangle. (This calculation can be done in inches, or millimeters, or any other unit of length.)</li>
+        <li>To convert viewing distance to rectangle size, multiply the viewing distance by <code>0.1745</code> (<code>10 * Pi / 180</code>) to get the width of the rectangle, and multiply the viewing distance by <code>0.1309</code> (<code>7.5 * Pi / 180</code>) to get the height of the rectangle. (This calculation can be done in inches, or millimeters, or any other unit of length.)</li>
         <li>
           <p>Determine size of 10 degree angle of view in pixels.</p>
           <p>To do this, multiply the width and height of the rectangle from step 1 by the resolution of the screen, in pixels per unit length, to get the horizontal and vertical size of the rectangle in pixels.</p>
@@ -55,9 +61,11 @@
       <ul>
         <li>An author creates an animation that will be displayed on a screen in the entrance lounge at a company. Using the size and resolution of the display and the closest distance that a person can stand when viewing the display, they calculate the size of 25% of the 10 degree of central vision in pixels (using the formula above). This would be the <em>small safe area</em>. They then are careful to never flash any area larger than the <em>small safe area</em>.</li>
       </ul>
-    </section><section id="tests">
+    </section>
+    <section id="tests">
       <h2>Tests</h2>
-      <section class="procedure"><h3>Procedure</h3>
+      <section class="procedure">
+        <h3>Procedure</h3>
         <ol>
           <li>The <em>small safe area</em> is calculated.</li>
           <li>Check that only one area of the screen is flashing at any time.</li>
