@@ -84,7 +84,7 @@ export default function (data) {
           },
         ],
         advisory: ["C18"],
-        failure: ["F3", "F13", "F20", "F30", "F38", "F39", "F65", "F67", "F71", "F72"],
+        failure: ["F3", "F13", "F20", "F30", "F38", "F65", "F67", "F71", "F72"],
       },
 
       "audio-only-and-video-only-prerecorded": {
