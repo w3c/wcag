@@ -1,10 +1,8 @@
 import { readFile } from "fs/promises";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import invert from "lodash-es/invert";
 import uniq from "lodash-es/uniq";
-import { join } from "path";
 
-import { loadFromFile } from "./cheerio";
 import { fetchOptionalText } from "./common";
 
 export const biblioPattern = /\[\[\??([\w-]+)\]\]/g;

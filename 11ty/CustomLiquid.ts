@@ -10,7 +10,7 @@ import { basename } from "path";
 import type { GlobalData } from "eleventy.config";
 
 import { biblioPattern, getBiblio, getWcag20Biblio } from "./biblio";
-import { flattenDom, load, type CheerioAnyNode } from "./cheerio";
+import { flattenDom, load, type CheerioAnyNode, type Element } from "./cheerio";
 import { getAcknowledgementsForVersion, type TermsMap } from "./guidelines";
 import { resolveTechniqueIdFromHref, understandingToTechniqueLinkSelector } from "./techniques";
 import { techniqueToUnderstandingLinkSelector } from "./understanding";
@@ -81,6 +81,17 @@ function expandTechniqueLink($el: CheerioAnyNode) {
 }
 
 const stripHtmlComments = (html: string) => html.replace(/<!--[\s\S]*?-->/g, "");
+
+const wcagClassSelector = "[class^='wcag']";
+/** Resolves the numeric version represented by a wcagXY class on a single element. */
+function resolveWcagClassVersion(el: Element) {
+  // Just like the XSLT process, this naively assumes that version numbers are the same length
+  const classMatch = el.attribs.class.match(/\bwcag(\d\d)\b/);
+  if (!classMatch) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+  const classVersion = +classMatch[1];
+  if (isNaN(classVersion)) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+  return classVersion;
+}
 
 interface CustomLiquidOptions extends LiquidOptions {
   termsMap: TermsMap;
@@ -461,7 +472,9 @@ export class CustomLiquid extends Liquid {
           .replace(/\s*\n+\s*/, " ");
         const term = this.termsMap[name];
         if (!term) {
-          console.warn(`${inputPath}: Term not found: ${name}`);
+          const $closest = $el.closest(wcagClassSelector);
+          if (!$closest.length || resolveWcagClassVersion($closest[0] as Element) <= +scope.version)
+            console.warn(`${inputPath}: Term not found: ${name}`);
           return;
         }
         // Return standardized name for Glossary definition lists
@@ -591,12 +604,8 @@ export class CustomLiquid extends Liquid {
     if (indexPattern.test(inputPath)) return stripHtmlComments($.html());
 
     // Handle new-in-version content
-    $("[class^='wcag']").each((_, el) => {
-      // Just like the XSLT process, this naively assumes that version numbers are the same length
-      const classMatch = el.attribs.class.match(/\bwcag(\d\d)\b/);
-      if (!classMatch) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
-      const classVersion = +classMatch[1];
-      if (isNaN(classVersion)) throw new Error(`Invalid wcagXY class found: ${el.attribs.class}`);
+    $(wcagClassSelector).each((_, el) => {
+      const classVersion = resolveWcagClassVersion(el);
       const buildVersion = +scope.version;
 
       if (classVersion > buildVersion) {

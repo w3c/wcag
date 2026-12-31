@@ -1,5 +1,5 @@
 import type { CheerioAPI } from "cheerio";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 
 import { readFile } from "fs/promises";
 import { basename, join, sep } from "path";
