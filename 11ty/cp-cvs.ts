@@ -1,6 +1,6 @@
 /** @fileoverview script to copy already-built output to CVS subfolders */
 
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 
 import { copyFile, mkdir, unlink } from "fs/promises";
 import { dirname, join } from "path";
@@ -24,7 +24,6 @@ for (const [srcDir, destDir] of Object.entries(dirs)) {
   const cleanPaths = await glob(`**`, {
     cwd: join(wcagBase, destDir),
     ignore: ["**/CVS/**"],
-    nodir: true,
   });
 
   for (const path of cleanPaths) await unlink(join(wcagBase, destDir, path));
@@ -33,7 +32,6 @@ for (const [srcDir, destDir] of Object.entries(dirs)) {
   const nonIndexPaths = await glob(`**`, {
     cwd: join(outputBase, srcDir),
     ignore: ["**/index.html"],
-    nodir: true,
   });
 
   for (const path of indexPaths) {
